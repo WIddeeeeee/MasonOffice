@@ -1,0 +1,343 @@
+<!doctype html>
+<!--
+MASONOFFICE: single-file site (HTML + CSS + JS).
+SETUP: 1) Supabase > SQL Editor: paste the SQL in the script tag with id="setup-sql" at the bottom of this file and run it.
+2) Supabase > Authentication > Email: turn off "Confirm email".
+3) Host this file anywhere (Netlify, Vercel, GitHub Pages). The first account you create becomes the admin.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>MasonOffice – Your whole office in one tab</title>
+<meta name="claude:search" content="MasonOffice is a modern web-based office suite in the style of Microsoft Office, with a landing page, username and password accounts, a word processor, spreadsheet and slides. Plans: Basic free, Basic Plus £1, Premium €3, paid by Venmo to masoncorpUk. The admin confirms payments and creates free-access links on a dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fc;--bg2:#eceffa;--card:#ffffff;--glass:rgba(255,255,255,.72);--tx:#12152a;--mu:#5d6684;--bd:#e0e4f2;--ac:#5b5bf0;--ac2:#a855f7;--ok:#15803d;--bad:#dc2626;--sh:0 10px 30px rgba(40,50,120,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0c16;--bg2:#10142a;--card:#151933;--glass:rgba(21,25,51,.72);--tx:#eef0ff;--mu:#9aa3c7;--bd:#262c52;--ac:#7c7cff;--ac2:#c084fc;--ok:#4ade80;--bad:#f87171;--sh:0 10px 30px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg:#0a0c16;--bg2:#10142a;--card:#151933;--glass:rgba(21,25,51,.72);--tx:#eef0ff;--mu:#9aa3c7;--bd:#262c52;--ac:#7c7cff;--ac2:#c084fc;--ok:#4ade80;--bad:#f87171;--sh:0 10px 30px rgba(0,0,0,.45)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--glass);z-index:30;backdrop-filter:blur(14px)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+a{color:var(--ac)}
+.wrapx{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--glass);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.top .wrapx{display:flex;align-items:center;gap:10px;height:60px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:inline-block;box-shadow:0 4px 14px rgba(124,92,255,.5)}
+.sp{flex:1}.links{display:flex;gap:4px}
+.links button,.nb{background:none;border:0;color:var(--mu);padding:8px 12px;border-radius:10px;cursor:pointer}
+.links button:hover,.nb:hover{color:var(--tx);background:var(--bg2)}
+@media(max-width:700px){.links{display:none}}
+.btn{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(124,92,255,.35);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(124,92,255,.45)}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.btn.k{background:var(--ok);box-shadow:none}.btn.r{background:var(--bad);box-shadow:none}.btn.s{padding:6px 12px;font-size:14px;border-radius:9px}
+.hero{position:relative;overflow:hidden;padding:70px 0 40px;text-align:center}
+.hero::before,.hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0}
+.hero::before{background:var(--ac);left:-120px;top:-100px}.hero::after{background:var(--ac2);right:-120px;top:60px}
+.hero>*{position:relative;z-index:1}
+.pill{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--bd);font-size:13px;color:var(--mu);margin-bottom:18px}
+h1{font-size:clamp(34px,6.5vw,64px);line-height:1.05;letter-spacing:-.035em;margin:0 0 16px;font-weight:800}
+.gt{background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,2.2vw,20px);color:var(--mu);max-width:620px;margin:0 auto 26px}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mock{margin:44px auto 0;max-width:820px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);overflow:hidden;text-align:left;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.mock{animation:none}html{scroll-behavior:auto}}
+.mock .bar{display:flex;gap:6px;padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--bg2)}
+.mock .bar span{width:11px;height:11px;border-radius:50%;background:#ff5f57}.mock .bar span:nth-child(2){background:#febc2e}.mock .bar span:nth-child(3){background:#28c840}
+.mock .body{display:grid;grid-template-columns:150px 1fr;min-height:240px}
+.mock .side{border-right:1px solid var(--bd);padding:14px;display:grid;gap:8px;align-content:start;font-size:14px;color:var(--mu)}
+.mock .side b{color:var(--tx);background:var(--bg2);padding:6px 10px;border-radius:8px}.mock .side div{padding:6px 10px}
+.mock .page{padding:22px 26px}.ln{height:9px;border-radius:5px;background:var(--bd);margin:10px 0}
+section{padding:60px 0}h2.t{font-size:clamp(26px,4vw,40px);letter-spacing:-.025em;margin:0 0 8px;text-align:center}
+.sub{text-align:center;color:var(--mu);max-width:560px;margin:0 auto 30px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;box-shadow:var(--sh);transition:transform .2s}
+.card.h:hover{transform:translateY(-4px)}
+.ic{font-size:26px;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--bg2);margin-bottom:10px}
+.price{font-size:38px;font-weight:800;letter-spacing:-.03em}.mu{color:var(--mu);font-size:14px}
+.pop{border:2px solid var(--ac);position:relative}.pop::before{content:"Most popular";position:absolute;top:-12px;left:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:12px;padding:2px 10px;border-radius:99px}
+ul.ck{list-style:none;padding:0;margin:12px 0 16px}ul.ck li{padding:3px 0;color:var(--mu);font-size:15px}ul.ck li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.steps{counter-reset:s}.steps .card::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700;margin-bottom:10px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{color:var(--mu);margin:8px 0 0}
+footer{border-top:1px solid var(--bd);padding:30px 0;text-align:center;color:var(--mu);font-size:14px}
+input,select,textarea{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;width:100%;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(124,124,255,.25)}
+.auth{max-width:420px;margin:50px auto}.auth label{font-size:13px;color:var(--mu);display:block;margin:12px 0 4px}
+.msg{padding:11px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row input,.row select{width:auto}
+.chip{display:inline-block;padding:3px 11px;border-radius:99px;background:var(--bg2);border:1px solid var(--bd);font-size:12px;color:var(--mu)}.ok{color:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}.tab{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:8px 15px;cursor:pointer;color:var(--mu)}
+.tab.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.tb{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.tb button{background:none;border:0;border-radius:8px;padding:5px 10px;cursor:pointer}.tb button:hover{background:var(--bg2)}
+#doc{min-height:380px;background:#fff;color:#111;border:1px solid var(--bd);border-radius:12px;padding:34px 40px;outline:0;font:16px/1.7 Georgia,serif;box-shadow:var(--sh)}
+.wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--bd)}table{border-collapse:collapse}th,td{border:1px solid var(--bd);padding:0;text-align:left}
+th{background:var(--bg2);font-size:12px;padding:4px 10px;color:var(--mu)}td input{border:0;border-radius:0;width:100px;padding:6px 8px;background:var(--card)}
+.slide{aspect-ratio:16/9;background:linear-gradient(135deg,#4338ca,#a855f7);color:#fff;border-radius:14px;padding:6%;display:flex;flex-direction:column;justify-content:center;white-space:pre-wrap;overflow:hidden;box-shadow:var(--sh)}
+.slide h2{margin:0 0 8px;font-size:clamp(18px,4vw,34px)}td.t,th.t{padding:8px 12px}
+</style></head><body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+
+const SB_URL="https://c--873a588f-4985-4437-ac95-1509cb385394-prod.lovable.cloud",SB_KEY="sb_publishable_7675CuJt6GIAjGl_O3AhUw_4RSTk2t5";
+let sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const EM=u=>u+"@users.masonoffice.app";
+const PL={basic:{n:"Basic",p:"$0",apps:["doc"],f:["Docs word processor","Autosave","Private storage"]},plus:{n:"Basic Plus",p:"£1",apps:["doc","sheet"],f:["Everything in Basic","Sheets with formulas","SUM and cell math"]},premium:{n:"Premium",p:"€3",apps:["doc","sheet","slide"],f:["Everything in Plus","Slides editor","All future apps"]}};
+const AN={doc:"📝 Docs",sheet:"📊 Sheets",slide:"🎞️ Slides"};
+const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ME={id:null,username:"",plan:"basic",admin:false},ready=0,W=null,screen="land",view="apps",tab="doc",mode="signup",msg="",pend=null,pay=null,sl=0,authed=false,shown=null,svT=null,rn=0;
+const P={reqs:{},links:[],reds:[],people:[],my:null};
+const myPlan=()=>ME.plan;
+const DEF=()=>({doc:"<h2>Untitled document</h2><p>Start typing…</p>",sheet:{},slides:[{t:"My presentation",b:"Click a slide to edit"}]});
+function getHash(){const m=location.hash.match(/^#free-([A-Za-z0-9]+)$/);if(m){pend=m[1].toUpperCase();render()}}
+function err(e){msg=(e&&e.message)||"Something went wrong. Try again.";render()}
+function saveW(){clearTimeout(svT);svT=setTimeout(async()=>{const r=await sb.from("documents").upsert({user_id:ME.id,doc:W.doc,sheet:W.sheet,slides:W.slides,updated_at:new Date().toISOString()});if(r.error)err(r.error)},800)}
+async function loadAdmin(){
+ const [rq,lk,rd,pp]=await Promise.all([sb.from("payment_requests").select("*").order("created_at",{ascending:false}),sb.from("free_links").select("*").order("created_at",{ascending:false}),sb.from("free_redemptions").select("code"),sb.from("profiles").select("id,username,plan,is_admin").order("created_at")]);
+ P.people=pp.data||[];const nm={};P.people.forEach(p=>nm[p.id]=p.username);
+ P.reqs={};(rq.data||[]).forEach(r=>{r.u=nm[r.user_id]||"Someone";P.reqs[r.id]=r});
+ P.links=lk.data||[];P.reds=(rd.data||[]).map(x=>x.code)}
+async function loadAll(){
+ const s=(await sb.auth.getSession()).data.session;if(!s){authed=false;return}
+ const id=s.user.id,pr=await sb.from("profiles").select("*").eq("id",id).single();if(pr.error)throw pr.error;
+ ME={id,username:pr.data.username,plan:pr.data.plan,admin:pr.data.is_admin};
+ const d=await sb.from("documents").select("*").eq("user_id",id).maybeSingle(),f=DEF();
+ W=d.data?{doc:d.data.doc||f.doc,sheet:d.data.sheet||{},slides:(d.data.slides&&d.data.slides.length)?d.data.slides:f.slides}:f;
+ const r=await sb.from("payment_requests").select("*").eq("user_id",id).order("created_at",{ascending:false}).limit(1);P.my=(r.data&&r.data[0])||null;
+ if(ME.admin)await loadAdmin();
+ authed=true;shown=ME.plan}
+async function poll(){if(!authed||screen!="app")return;try{let ch=false;
+ const pr=await sb.from("profiles").select("plan").eq("id",ME.id).single();if(pr.data&&pr.data.plan!=ME.plan){ME.plan=pr.data.plan;ch=true}
+ const r=await sb.from("payment_requests").select("*").eq("user_id",ME.id).order("created_at",{ascending:false}).limit(1);const n=r.data&&r.data[0];if(n&&(!P.my||P.my.status!=n.status)){P.my=n;ch=true}
+ if(ME.admin){await loadAdmin();if(view=="admin")ch=true}
+ if(ch&&!(view=="apps"&&ME.plan==shown))render()}catch(e){}}
+async function init(){
+ if(!sb){ready=2;return render()}
+ try{if((await sb.auth.getSession()).data.session)await loadAll()}catch(e){msg="Couldn’t load your account: "+(e.message||"error")}
+ ready=1;render();setInterval(poll,15000)}
+function authV(){const su=mode=="signup";
+ if(ready==2)return`<div class="auth"><div class="card"><b>Can’t reach Supabase</b><p class="mu">The Supabase library didn’t load. Check your connection and reload.</p><button class="btn g" data-a="home">Back</button></div></div>`;
+ return`<div class="auth"><div class="card"><h2 style="margin:0">${su?"Create your account":"Welcome back"}</h2><p class="mu">${su?"Choose a username and password.":"Sign in to open your apps."}</p>
+${pend?`<div class="msg">🎁 Free link detected. You can claim it after signing in.</div>`:""}
+<label>Username</label><input id="un" autocomplete="username" placeholder="e.g. mason_01">
+<label>Password</label><input id="pw" type="password" autocomplete="${su?"new-password":"current-password"}" placeholder="${su?"6+ characters":"Your password"}">
+${su?`<label>Confirm password</label><input id="pw2" type="password" autocomplete="new-password">`:""}
+<div class="row" style="margin-top:18px"><button class="btn" data-a="${su?"signup":"login"}">${su?"Create account":"Sign in"}</button><button class="btn g" data-a="mode">${su?"I have an account":"New here?"}</button><button class="btn g" data-a="home">Cancel</button></div></div></div>`}
+function banner(){return pend?`<div class="card" style="margin:16px 0"><b>🎁 You have a free-access link</b><p class="mu">Claim it to unlock the plan it includes.</p><button class="btn k" data-a="claim">Claim free access</button></div>`:""}
+function plansV(){const cur=ME.plan;return`<h2>Plans</h2><div class="grid">${Object.entries(PL).map(([k,p])=>`<div class="card"><b>${p.n}</b><div class="price">${p.p}<span class="mu"> /month</span></div><ul class="ck">${p.f.map(f=>`<li>${f}</li>`).join("")}</ul>${k==cur?`<span class="chip ok">Current plan</span>`:k=="basic"?"":`<button class="btn" data-a="pay" data-k="${k}">Choose ${p.n}</button>`}</div>`).join("")}</div>${pay?payP():""}${P.my?`<div class="card" style="margin-top:14px"><b>Your latest request</b><div class="mu">${PL[P.my.plan].n} · ${E(P.my.status)}</div></div>`:""}`}
+function payP(){const p=PL[pay];return`<div class="card" style="margin-top:14px"><b>Pay for ${p.n}: ${p.p}</b><ol><li>Send <b>${p.p}</b> to <b>@masoncorpUk</b> on Venmo: <a href="https://venmo.com/u/masoncorpUk" target="_blank" rel="noopener">open Venmo</a></li><li>Put your username (<b>${E(ME.username)}</b>) in the payment note.</li><li>Come back and tap the button below.</li></ol><div class="row"><button class="btn k" data-a="sent">I’ve sent the payment</button><button class="btn g" data-a="cancel">Cancel</button></div></div>`}
+function adminV(){const wait=Object.values(P.reqs).filter(r=>r.status=="pending"),base=location.href.split("#")[0];
+ return`<h2>Admin dashboard</h2><div class="card" style="margin-bottom:14px"><b>Payment requests (${wait.length} waiting)</b>${wait.length?wait.map(r=>`<div class="row" style="margin-top:10px"><span><b>${E(r.u)}</b> says they sent ${PL[r.plan].p} for ${PL[r.plan].n}</span><button class="btn k s" data-a="ok" data-i="${E(r.id)}">Yes, received</button><button class="btn r s" data-a="no" data-i="${E(r.id)}">Not received</button></div>`).join(""):`<p class="mu">Nothing waiting. Check Venmo (masoncorpUk) before confirming.</p>`}</div>
+<div class="card" style="margin-bottom:14px"><b>Free-access links</b><div class="row" style="margin:10px 0"><select id="lp">${["plus","premium"].map(k=>`<option value="${k}">${PL[k].n}</option>`).join("")}</select><input id="lm" type="number" min="1" value="1" style="width:90px" title="Max uses"><button class="btn s" data-a="mk">Create link</button></div>
+${P.links.map(l=>{const u=P.reds.filter(c=>c==l.code).length;return`<div class="card" style="margin:8px 0;box-shadow:none"><div class="mu">${PL[l.plan].n} · ${u}/${l.max_uses} used</div><div class="row"><input readonly value="${E(base+"#free-"+l.code)}" style="width:min(100%,420px)"><button class="btn g s" data-a="cp" data-c="${E(l.code)}">Copy</button><button class="btn r s" data-a="rm" data-c="${E(l.code)}">Delete</button></div></div>`}).join("")||`<p class="mu">No links yet.</p>`}</div>
+<div class="card"><b>People (${P.people.length})</b><div class="wrap" style="margin-top:10px"><table style="width:100%">${P.people.map(p=>`<tr><td class="t">${E(p.username)}${p.is_admin?` <span class="chip">admin</span>`:""}</td><td class="t"><select data-a="up" data-i="${E(p.id)}" style="width:auto">${Object.entries(PL).map(([k,v])=>`<option value="${k}" ${p.plan==k?"selected":""}>${v.n}</option>`).join("")}</select></td></tr>`).join("")}</table></div><p class="mu">To reset someone’s password: Supabase dashboard → Authentication → Users.</p></div>`}
+async function render(){const my=++rn;let h=top()+`<div id="pg">`;const m=msg?`<div class="wrapx"><div class="msg">${E(msg)}</div></div>`:"";msg="";
+ if(screen=="auth")h+=m+authV();
+ else if(screen=="app"&&authed&&ready==1){let b;if(view=="plans")b=banner()+plansV();else if(view=="admin"&&ME.admin)b=adminV();else b=appsV();h+=`<div class="wrapx" style="padding-top:22px;padding-bottom:40px">${m}${b}</div>`}
+ else h+=m+landing();
+ if(my==rn)document.getElementById("root").innerHTML=h+"</div>"}
+function render2(){const u=document.getElementById("un"),v=u?u.value:"";render().then(()=>{const n=document.getElementById("un");if(n&&!n.value)n.value=v})}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b||b.tagName=="SELECT")return;const a=b.dataset.a;
+ try{
+ if(a=="home"){screen=authed?"app":"land";render()}
+ else if(a=="sc"){const t=document.getElementById(b.dataset.t);if(t)t.scrollIntoView({behavior:"smooth"})}
+ else if(a=="start"){if(authed)screen="app";else{screen="auth";mode="signup"}render()}
+ else if(a=="mode"){mode=mode=="signup"?"login":"signup";render()}
+ else if(a=="signup"){const u=document.getElementById("un").value.trim().toLowerCase(),p=document.getElementById("pw").value,p2=document.getElementById("pw2").value;
+  if(!/^[a-z0-9_]{3,20}$/.test(u)){msg="Username: 3–20 letters, numbers or underscores.";return render2()}
+  if(p.length<6){msg="Password needs 6+ characters.";return render2()}
+  if(p!=p2){msg="Passwords don’t match.";return render2()}
+  const r=await sb.auth.signUp({email:EM(u),password:p,options:{data:{username:u}}});
+  if(r.error){msg=/registered|exists|duplicate/i.test(r.error.message)?"That username is taken.":r.error.message;return render2()}
+  if(!r.data.session){msg="Account created, but Supabase wants email confirmation. Turn off “Confirm email” in Authentication settings.";return render2()}
+  await loadAll();screen="app";view="apps";msg="Welcome, "+u+"!";render()}
+ else if(a=="login"){const u=document.getElementById("un").value.trim().toLowerCase(),p=document.getElementById("pw").value;
+  const r=await sb.auth.signInWithPassword({email:EM(u),password:p});if(r.error){msg="Wrong username or password.";return render2()}
+  await loadAll();screen="app";view="apps";render()}
+ else if(a=="out"){await sb.auth.signOut();authed=false;ME={id:null,username:"",plan:"basic",admin:false};screen="land";render()}
+ else if(a=="v"){view=b.dataset.v;render()}
+ else if(a=="pay"){pay=b.dataset.k;render()}
+ else if(a=="cancel"){pay=null;render()}
+ else if(a=="sent"){if(P.my&&P.my.status=="pending"&&P.my.plan==pay)msg="You already have a pending request for that plan.";else{const r=await sb.from("payment_requests").insert({user_id:ME.id,plan:pay}).select().single();if(r.error)throw r.error;P.my=r.data;if(ME.admin)await loadAdmin();msg="Thanks! The admin will confirm once they see it on Venmo."}pay=null;render()}
+ else if(a=="claim"){const r=await sb.rpc("redeem_link",{p_code:pend});if(r.error)msg=r.error.message;else{ME.plan=(await sb.from("profiles").select("plan").eq("id",ME.id).single()).data.plan;msg="Free link claimed: you now have "+PL[ME.plan].n+"."}pend=null;try{history.replaceState(null,"",location.pathname)}catch(x){}render()}
+ else if(a=="ok"){const r=await sb.rpc("confirm_payment",{p_id:b.dataset.i});if(r.error)throw r.error;await loadAdmin();render()}
+ else if(a=="no"){const r=await sb.from("payment_requests").update({status:"rejected"}).eq("id",b.dataset.i);if(r.error)throw r.error;await loadAdmin();render()}
+ else if(a=="mk"){const m=Math.max(1,parseInt(document.getElementById("lm").value)||1),c=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");const r=await sb.from("free_links").insert({code:c,plan:document.getElementById("lp").value,max_uses:m});if(r.error)throw r.error;await loadAdmin();render()}
+ else if(a=="rm"){const r=await sb.from("free_links").delete().eq("code",b.dataset.c);if(r.error)throw r.error;await loadAdmin();render()}
+ else if(a=="cp"){const t=location.href.split("#")[0]+"#free-"+b.dataset.c;try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.closest(".row").querySelector("input").select();b.textContent="Select + copy"}}
+ else if(a=="tab"){tab=b.dataset.k;render()}
+ else if(a=="cmd"){document.execCommand(b.dataset.c,false,b.dataset.x||null);W.doc=document.getElementById("doc").innerHTML;saveW()}
+ else if(a=="sp"){sl=Math.max(0,sl-1);render()}else if(a=="sn"){sl=Math.min(W.slides.length-1,sl+1);render()}
+ else if(a=="sadd"){W.slides.push({t:"New slide",b:""});sl=W.slides.length-1;saveW();render()}
+ else if(a=="sdel"){if(W.slides.length>1){W.slides.splice(sl,1);saveW();render()}}
+ }catch(x){err(x)}});
+document.addEventListener("change",async e=>{const s=e.target;if(s.dataset&&s.dataset.a=="up"){const r=await sb.from("profiles").update({plan:s.value}).eq("id",s.dataset.i);if(r.error)err(r.error);else loadAdmin()}});
+function top(){const app=screen=="app"&&authed;
+ return`<div class="top" id="tp"><div class="wrapx"><div class="logo" data-a="home"><i></i>MasonOffice</div><div class="sp"></div>
+${app?`<span class="chip">${PL[myPlan()].n}</span><button class="nb" data-a="v" data-v="apps">Apps</button><button class="nb" data-a="v" data-v="plans">Plans</button>${ME.admin?`<button class="nb" data-a="v" data-v="admin">Admin${Object.values(P.reqs).some(r=>r.status=="pending")?" •":""}</button>`:""}<button class="btn g s" data-a="out">Sign out</button>`
+:`<div class="links"><button data-a="sc" data-t="features">Features</button><button data-a="sc" data-t="pricing">Pricing</button><button data-a="sc" data-t="how">How it works</button><button data-a="sc" data-t="faq">FAQ</button></div><button class="btn s" data-a="start">${authed?"Open app":"Sign in"}</button>`}</div></div>`}
+function landing(){return`${pend?`<div class="wrapx"><div class="msg">🎁 You have a free-access link. Tap <b>Get started</b>, sign in, then claim it.</div></div>`:""}
+<div class="hero"><div class="wrapx"><span class="pill">✨ Docs · Sheets · Slides, right in your browser</span>
+<h1>Your whole office,<br><span class="gt">in one tab.</span></h1>
+<p class="lead">Write, calculate and present with a fast, modern office suite. Start free. Upgrade for a pound or three euros.</p>
+<div class="cta"><button class="btn" data-a="start">Get started free</button><button class="btn g" data-a="sc" data-t="pricing">See pricing</button></div>
+<div class="mock"><div class="bar"><span></span><span></span><span></span></div><div class="body"><div class="side"><b>📝 Docs</b><div>📊 Sheets</div><div>🎞️ Slides</div></div><div class="page"><div style="font:700 22px Georgia,serif">Quarterly plan</div><div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:55%"></div></div></div></div></div></div>
+<section id="features"><div class="wrapx"><h2 class="t">Everything you need to get work done</h2><p class="sub">Three focused apps with autosave, built to open instantly.</p>
+<div class="grid">${[["📝","Docs","Rich text with headings, lists and formatting. Print or save as PDF."],["📊","Sheets","Grid with formulas like =A1+B1 and =SUM(A1:A5)."],["🎞️","Slides","Build clean decks with a live 16:9 preview."],["💾","Autosave","Every keystroke is saved to your private storage."],["🔒","Private by default","Your files live in your own space. Nobody else can read them."],["⚡","Fast","No installs. Open a tab and start."]].map(x=>`<div class="card h"><div class="ic">${x[0]}</div><b>${x[1]}</b><p class="mu" style="margin:6px 0 0">${x[2]}</p></div>`).join("")}</div></div></section>
+<section id="pricing" style="background:var(--bg2)"><div class="wrapx"><h2 class="t">Simple pricing</h2><p class="sub">Pick a plan. Change it any time.</p><div class="grid">${Object.entries(PL).map(([k,p])=>`<div class="card ${k=="plus"?"pop":""}"><b>${p.n}</b><div class="price">${p.p}<span class="mu"> /month</span></div><ul class="ck">${p.f.map(f=>`<li>${f}</li>`).join("")}</ul><button class="btn ${k=="plus"?"":"g"}" data-a="start" style="width:100%">${k=="basic"?"Start free":"Choose "+p.n}</button></div>`).join("")}</div></div></section>
+<section id="how"><div class="wrapx"><h2 class="t">How paying works</h2><p class="sub">No card forms. Just Venmo.</p><div class="grid steps">${[["Pick a plan","Create your account and choose Basic Plus or Premium."],["Send via Venmo","Send the amount to @masoncorpUk and put your name in the note."],["Get unlocked","The admin confirms your payment and your apps unlock."]].map(x=>`<div class="card"><b>${x[0]}</b><p class="mu" style="margin:6px 0 0">${x[1]}</p></div>`).join("")}</div>
+<p class="sub" style="margin-top:22px">Got a free-access link from the admin? Open it and claim your plan at no cost.</p></div></section>
+<section id="faq" style="background:var(--bg2)"><div class="wrapx" style="max-width:720px"><h2 class="t">Questions</h2><div style="margin-top:24px">${[["Is Basic really free?","Yes. Docs are free, forever."],["How fast do I get my plan?","As soon as the admin sees your Venmo payment and confirms it."],["Is this Microsoft Office?","No. MasonOffice is an independent app with a similar feel."],["Forgot my password?","Ask the admin to reset your login. Your files stay safe."]].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</div></div></section>
+<section><div class="wrapx" style="text-align:center"><h2 class="t">Ready when you are.</h2><p class="sub">Create your account in under a minute.</p><button class="btn" data-a="start">Get started free</button></div></section>
+<footer><div class="wrapx">© MasonOffice · Payments via Venmo @masoncorpUk</div></footer>`}
+function appsV(){const ok=PL[myPlan()].apps;shown=myPlan();return`${banner()}<div class="tabs">${Object.keys(AN).map(k=>`<button class="tab ${tab==k?"on":""}" data-a="tab" data-k="${k}">${AN[k]}${ok.includes(k)?"":" 🔒"}</button>`).join("")}</div>
+${ok.includes(tab)?({doc:docV,sheet:sheetV,slide:slideV})[tab]():`<div class="card"><b>${AN[tab]} isn’t in your plan</b><p class="mu">Upgrade to ${tab=="sheet"?"Basic Plus (£1) or Premium (€3)":"Premium (€3)"} to unlock it.</p><button class="btn" data-a="v" data-v="plans">See plans</button></div>`}`}
+function docV(){const b=[["bold","B"],["italic","I"],["underline","U"],["insertUnorderedList","• List"],["insertOrderedList","1. List"],["justifyCenter","Center"],["undo","Undo"]];
+ return`<div class="tb">${b.map(x=>`<button data-a="cmd" data-c="${x[0]}">${x[1]}</button>`).join("")}<button data-a="cmd" data-c="formatBlock" data-x="H2">Heading</button><button data-a="cmd" data-c="formatBlock" data-x="P">Text</button></div><div id="doc" contenteditable="true">${W.doc}</div><p class="mu">Autosaved. Print with Ctrl/Cmd+P.</p>`}
+function ref(sh,id,d){const v=sh[id]||"";if(v[0]=="=")return+calc(sh,v.slice(1),d+1)||0;return parseFloat(v)||0}
+function calc(sh,f,d){if(d>6)return"ERR";try{f=f.toUpperCase().replace(/SUM\(([A-F])(\d+):([A-F])(\d+)\)/g,(m,a,b,c,e)=>{let s=0;for(let x=a.charCodeAt(0);x<=c.charCodeAt(0);x++)for(let y=+b;y<=+e;y++)s+=ref(sh,String.fromCharCode(x)+y,d);return s}).replace(/\b([A-F])(\d+)\b/g,(m,a,b)=>ref(sh,a+b,d));if(!/^[\d+\-*\/().\s]*$/.test(f))return"ERR";const r=Function("return "+f)();return isFinite(r)?Math.round(r*1e6)/1e6:"ERR"}catch(e){return"ERR"}}
+function disp(sh,id){const v=sh[id]||"";return v[0]=="="?calc(sh,v.slice(1),0):v}
+function sheetV(){const sh=W.sheet,cols="ABCDEF".split("");let h=`<p class="mu">Try =A1+B1 or =SUM(A1:A5).</p><div class="wrap"><table><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>`;
+ for(let r=1;r<=15;r++)h+=`<tr><th class="t">${r}</th>${cols.map(c=>`<td><input data-id="${c+r}" value="${E(disp(sh,c+r))}"></td>`).join("")}</tr>`;return h+"</table></div>"}
+function slideV(){const s=W.slides;if(sl>=s.length)sl=s.length-1;const c=s[sl];
+ return`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))"><div><div class="slide"><h2>${E(c.t)}</h2><div>${E(c.b)}</div></div><div class="row" style="margin-top:10px"><button class="btn g s" data-a="sp">◀</button><span class="mu">${sl+1} / ${s.length}</span><button class="btn g s" data-a="sn">▶</button><button class="btn s" data-a="sadd">+ Slide</button><button class="btn r s" data-a="sdel">Delete</button></div></div>
+<div class="card"><label class="mu">Title</label><input id="st" value="${E(c.t)}"><label class="mu" style="display:block;margin-top:10px">Body</label><textarea id="sb" rows="6">${E(c.b)}</textarea></div></div>`}
+document.addEventListener("mousedown",e=>{if(e.target.closest(".tb button"))e.preventDefault()});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id&&(e.target.id=="pw"||e.target.id=="pw2")){const b=document.querySelector("[data-a=login],[data-a=signup]");if(b)b.click()}});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.id=="doc"){W.doc=t.innerHTML;saveW()}
+ else if(t.id=="st"||t.id=="sb"){const c=W.slides[sl];c[t.id=="st"?"t":"b"]=t.value;saveW();const sc=document.querySelector(".slide");sc.querySelector("h2").textContent=c.t;sc.querySelector("div").textContent=c.b}});
+document.addEventListener("focusin",e=>{const t=e.target;if(t.dataset&&t.dataset.id)t.value=W.sheet[t.dataset.id]||""});
+document.addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.id){const sh=W.sheet;if(t.value)sh[t.dataset.id]=t.value;else delete sh[t.dataset.id];saveW();document.querySelectorAll("input[data-id]").forEach(i=>{i.value=disp(sh,i.dataset.id)})}});
+document.addEventListener("paste",e=>{if(e.target.id=="doc"){e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))}});
+window.addEventListener("hashchange",getHash);
+getHash();render();init();
+</script><script type="text/plain" id="setup-sql">
+-- MasonOffice: run this once in Supabase → SQL Editor.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text unique not null,
+  plan text not null default 'basic' check (plan in ('basic','plus','premium')),
+  is_admin boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.payment_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  plan text not null check (plan in ('plus','premium')),
+  status text not null default 'pending' check (status in ('pending','confirmed','rejected')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.free_links (
+  code text primary key,
+  plan text not null check (plan in ('plus','premium')),
+  max_uses int not null default 1 check (max_uses > 0),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.free_redemptions (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  code text not null references public.free_links(code) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.documents (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  doc text,
+  sheet jsonb not null default '{}'::jsonb,
+  slides jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- Admin check (security definer avoids RLS recursion)
+create or replace function public.is_admin() returns boolean
+language sql security definer set search_path = public stable as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false)
+$$;
+
+-- New sign-ups get a profile. The very first account becomes the admin.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username, is_admin)
+  values (new.id, lower(new.raw_user_meta_data->>'username'),
+          not exists (select 1 from public.profiles));
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Row level security
+alter table public.profiles          enable row level security;
+alter table public.payment_requests  enable row level security;
+alter table public.free_links        enable row level security;
+alter table public.free_redemptions  enable row level security;
+alter table public.documents         enable row level security;
+
+create policy "profiles: read own or admin" on public.profiles
+  for select using (id = auth.uid() or public.is_admin());
+create policy "profiles: admin update" on public.profiles
+  for update using (public.is_admin());
+
+create policy "requests: read own or admin" on public.payment_requests
+  for select using (user_id = auth.uid() or public.is_admin());
+create policy "requests: insert own pending" on public.payment_requests
+  for insert with check (user_id = auth.uid() and status = 'pending');
+create policy "requests: admin update" on public.payment_requests
+  for update using (public.is_admin());
+
+create policy "links: admin only" on public.free_links
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "redemptions: read own or admin" on public.free_redemptions
+  for select using (user_id = auth.uid() or public.is_admin());
+
+create policy "documents: own" on public.documents
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Redeem a free link (checked on the server, so it can't be faked)
+create or replace function public.redeem_link(p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare l public.free_links; used int; cur text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  select * into l from public.free_links where code = upper(p_code);
+  if not found then raise exception 'That free link is not valid.'; end if;
+  if exists (select 1 from public.free_redemptions where user_id = auth.uid()) then
+    raise exception 'You already used a free link.'; end if;
+  select count(*) into used from public.free_redemptions where code = l.code;
+  if used >= l.max_uses then raise exception 'That free link has no uses left.'; end if;
+  insert into public.free_redemptions (user_id, code) values (auth.uid(), l.code);
+  select plan into cur from public.profiles where id = auth.uid();
+  if (case l.plan when 'premium' then 2 when 'plus' then 1 else 0 end)
+   > (case cur   when 'premium' then 2 when 'plus' then 1 else 0 end) then
+    update public.profiles set plan = l.plan where id = auth.uid();
+  end if;
+  return l.plan;
+end $$;
+
+-- Admin confirms a Venmo payment: marks it confirmed and upgrades the user
+create or replace function public.confirm_payment(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare r public.payment_requests;
+begin
+  if not public.is_admin() then raise exception 'Admins only.'; end if;
+  select * into r from public.payment_requests where id = p_id;
+  if not found then raise exception 'Request not found.'; end if;
+  update public.payment_requests set status = 'confirmed' where id = p_id;
+  update public.profiles set plan = r.plan where id = r.user_id;
+end $$;
+
+revoke all on function public.redeem_link(text)   from public;
+revoke all on function public.confirm_payment(uuid) from public;
+grant execute on function public.redeem_link(text)   to authenticated;
+grant execute on function public.confirm_payment(uuid) to authenticated;
+</script>
+</body></html>
